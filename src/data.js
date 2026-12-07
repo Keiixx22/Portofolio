@@ -2,11 +2,10 @@ export const PROJECTS = [
   {
     id: 'mediora',
     name: 'Mediora',
-    description:
-      'Hospital queue and doctor booking system built with Laravel 12, Blade, and MySQL.',
+    description: 'Coming Soon',
     link: 'https://github.com/Keiixx22/Mediora-Project',
     repo: '',
-    image: '/projects/mediora.svg',
+    image: '/projects/mediora.jpg',
   },
   {
     id: 'tapkit',
