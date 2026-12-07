@@ -5,7 +5,7 @@ import { ProjectCard } from '@/components/project-card'
 import { Magnetic } from '@/components/ui/magnetic'
 import { ScrollProgress } from '@/components/ui/scroll-progress'
 import { Spotlight } from '@/components/ui/spotlight'
-import { PROJECTS, WORK_EXPERIENCE, SOCIAL_LINKS, EMAIL } from '@/data'
+import { PROJECTS, WORK_EXPERIENCE, SOCIAL_LINKS } from '@/data'
 
 const VARIANTS_CONTAINER = {
   hidden: { opacity: 0 },
@@ -134,8 +134,8 @@ function Personal() {
         <h3 className="mb-5 text-lg font-medium">Connect</h3>
         <p className="mb-5 text-zinc-600 dark:text-zinc-400">
           Feel free to contact me at{' '}
-          <a className="underline dark:text-zinc-300" href={`mailto:${EMAIL}`}>
-            {EMAIL}
+          <a className="underline dark:text-zinc-300" href={`mailto:gudgame.314@gmail.com`}>
+            gudgame.314@gmail.com
           </a>
         </p>
         <div className="flex items-center justify-start space-x-3">

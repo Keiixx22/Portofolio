@@ -67,15 +67,15 @@ export const WORK_EXPERIENCE = [
 export const SOCIAL_LINKS = [
   {
     label: 'Github',
-    link: 'https://github.com/',
+    link: 'https://github.com/Keiixx22',
   },
   {
     label: 'LinkedIn',
-    link: 'https://www.linkedin.com/',
+    link: 'https://www.linkedin.com/tangguh-pandu',
   },
   {
     label: 'Instagram',
-    link: 'https://www.instagram.com/',
+    link: 'https://www.instagram.com/pannntastic',
   },
 ]
 
