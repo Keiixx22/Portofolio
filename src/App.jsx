@@ -1,39 +1,164 @@
-import './App.css'
-import Experience from './components/Experience'
-import SpinningLogo3D from './components/SpinningLogo3D'
+import { motion } from 'motion/react'
+import { Header } from '@/components/header'
+import { Footer } from '@/components/footer'
+import { ProjectCard } from '@/components/project-card'
+import { Magnetic } from '@/components/ui/magnetic'
+import { ScrollProgress } from '@/components/ui/scroll-progress'
+import { Spotlight } from '@/components/ui/spotlight'
+import { PROJECTS, WORK_EXPERIENCE, SOCIAL_LINKS, EMAIL } from '@/data'
+
+const VARIANTS_CONTAINER = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.15,
+    },
+  },
+}
+
+const VARIANTS_SECTION = {
+  hidden: { opacity: 0, y: 20, filter: 'blur(8px)' },
+  visible: { opacity: 1, y: 0, filter: 'blur(0px)' },
+}
+
+const TRANSITION_SECTION = {
+  duration: 0.3,
+}
+
+function MagneticSocialLink({ children, link }) {
+  return (
+    <Magnetic springOptions={{ bounce: 0 }} intensity={0.3}>
+      <a
+        href={link}
+        target="_blank"
+        rel="noreferrer"
+        className="group relative inline-flex shrink-0 items-center gap-[1px] rounded-full bg-zinc-100 px-2.5 py-1 text-sm text-black transition-colors duration-200 hover:bg-zinc-950 hover:text-zinc-50 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+      >
+        {children}
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 15 15"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="h-3 w-3"
+        >
+          <path
+            d="M3.64645 11.3536C3.45118 11.1583 3.45118 10.8417 3.64645 10.6465L10.2929 4L6 4C5.72386 4 5.5 3.77614 5.5 3.5C5.5 3.22386 5.72386 3 6 3L11.5 3C11.6326 3 11.7598 3.05268 11.8536 3.14645C11.9473 3.24022 12 3.36739 12 3.5L12 9.00001C12 9.27615 11.7761 9.50001 11.5 9.50001C11.2239 9.50001 11 9.27615 11 9.00001V4.70711L4.35355 11.3536C4.15829 11.5488 3.84171 11.5488 3.64645 11.3536Z"
+            fill="currentColor"
+            fillRule="evenodd"
+            clipRule="evenodd"
+          />
+        </svg>
+      </a>
+    </Magnetic>
+  )
+}
+
+function Personal() {
+  return (
+    <motion.main
+      className="space-y-24"
+      variants={VARIANTS_CONTAINER}
+      initial="hidden"
+      animate="visible"
+    >
+      <motion.section
+        variants={VARIANTS_SECTION}
+        transition={TRANSITION_SECTION}
+      >
+        <div className="flex-1">
+          <p className="text-zinc-600 dark:text-zinc-400">
+            I'm Pandu, a web developer based in Surakarta. I build clean,
+            responsive, and user-friendly websites, and I'm always learning to
+            keep up with modern web technologies.
+          </p>
+        </div>
+      </motion.section>
+
+      <motion.section
+        id="work"
+        variants={VARIANTS_SECTION}
+        transition={TRANSITION_SECTION}
+      >
+        <h3 className="mb-5 text-lg font-medium">Selected Projects</h3>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          {PROJECTS.map((project) => (
+            <ProjectCard key={project.id} project={project} />
+          ))}
+        </div>
+      </motion.section>
+
+      <motion.section
+        variants={VARIANTS_SECTION}
+        transition={TRANSITION_SECTION}
+      >
+        <h3 className="mb-5 text-lg font-medium">Work Experience</h3>
+        <div className="flex flex-col space-y-2">
+          {WORK_EXPERIENCE.map((job) => (
+            <a
+              className="relative overflow-hidden rounded-2xl bg-zinc-300/30 p-[1px] dark:bg-zinc-600/30"
+              href={job.link}
+              key={job.id}
+            >
+              <Spotlight
+                className="from-zinc-900 via-zinc-800 to-zinc-700 blur-2xl dark:from-zinc-100 dark:via-zinc-200 dark:to-zinc-50"
+                size={64}
+              />
+              <div className="relative h-full w-full rounded-[15px] bg-white p-4 dark:bg-zinc-950">
+                <div className="relative flex w-full flex-row justify-between">
+                  <div>
+                    <h4 className="font-normal dark:text-zinc-100">
+                      {job.title}
+                    </h4>
+                    <p className="text-zinc-500 dark:text-zinc-400">
+                      {job.company}
+                    </p>
+                  </div>
+                  <p className="text-zinc-600 dark:text-zinc-400">
+                    {job.start} - {job.end}
+                  </p>
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </motion.section>
+
+      <motion.section
+        id="contact"
+        variants={VARIANTS_SECTION}
+        transition={TRANSITION_SECTION}
+      >
+        <h3 className="mb-5 text-lg font-medium">Connect</h3>
+        <p className="mb-5 text-zinc-600 dark:text-zinc-400">
+          Feel free to contact me at{' '}
+          <a className="underline dark:text-zinc-300" href={`mailto:${EMAIL}`}>
+            {EMAIL}
+          </a>
+        </p>
+        <div className="flex items-center justify-start space-x-3">
+          {SOCIAL_LINKS.map((link) => (
+            <MagneticSocialLink key={link.label} link={link.link}>
+              {link.label}
+            </MagneticSocialLink>
+          ))}
+        </div>
+      </motion.section>
+    </motion.main>
+  )
+}
 
 function App() {
   return (
-    <div className="bg-butterfly-100 min-h-screen ">
-      <div className="w-full border-b pb-4 sticky top-0 z-50 ">
-        <header className="max-w-6xl mx-auto pt-4 px-4 flex justify-between items-center text-premium-black font-syne">
-          <a href="#" className="text-xl md:text-2xl font-bold flex flex-row items-center">
-            <SpinningLogo3D/>Keiixx22
-          </a>
-          <nav className="flex gap-4 md:gap-10 text-sm md:text-base font-medium">
-            <a href="#work" className="hover:opacity-70 transition-opacity">Work</a>
-            <a href="#contact" className="hover:opacity-70 transition-opacity">Contact</a>
-          </nav>
-        </header>
+    <div className="flex min-h-screen w-full flex-col">
+      <ScrollProgress className="fixed z-50 h-[2px] bg-zinc-900 dark:bg-zinc-100" />
+      <div className="relative mx-auto w-full max-w-[40rem] flex-1 px-4 pt-20">
+        <Header />
+        <Personal />
+        <Footer />
       </div>
-
-      <main className="px-4">
-        <section className="flex flex-col gap-6 md:gap-10 mt-24 md:mt-40 mx-auto max-w-4xl">
-          <h1 className="font-syne font-bold text-butterfly-950 text-shadow-md text-4xl md:text-6xl hover:text-butterfly-600 transition-colors">
-            Hi There
-          </h1>
-          <p className="font-tally text-butterfly-950 text-base leading-relaxed max-w-2xl">
-            I'm Pandu, a college student at Universitas Muhammadiyah Surakarta and a junior web developer. I build clean, responsive, and user-friendly websites, and I'm always learning to keep up with modern web technologies.
-          </p>
-        </section>
-        <section>
-          <div className='max-w-4xl min-h-screen mx-auto mt-25 font-tally text-butterfly-950'>
-            <h1>Here is some my project</h1>
-            <Experience/>
-
-          </div>
-        </section>
-      </main>
     </div>
   )
 }
