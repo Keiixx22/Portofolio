@@ -51,7 +51,7 @@ export const WORK_EXPERIENCE = [
     title: 'English Tutorial Program UMS',
     start: '2026',
     end: '2027',
-    link: '#',
+    link: 'https://lpmb.ums.ac.id/',
   },
   {
     id: 'work3',
@@ -59,7 +59,7 @@ export const WORK_EXPERIENCE = [
     title: 'FOSTI',
     start: '2026',
     end: '2028',
-    link: '#',
+    link: 'https://www.fostiums.org/',
   },
 ]
 

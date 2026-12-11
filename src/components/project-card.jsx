@@ -10,8 +10,8 @@ import {
 
 function ProjectPlaceholder({ name }) {
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-gradient-to-br from-zinc-100 via-zinc-50 to-zinc-200 dark:from-zinc-800 dark:via-zinc-900 dark:to-zinc-800">
-      <div className="absolute inset-0 [background-image:linear-gradient(to_right,rgb(0_0_0/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(0_0_0/0.05)_1px,transparent_1px)] [background-size:24px_24px] dark:[background-image:linear-gradient(to_right,rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.06)_1px,transparent_1px)]" />
+    <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-linear-to-br from-zinc-100 via-zinc-50 to-zinc-200 dark:from-zinc-800 dark:via-zinc-900 dark:to-zinc-800">
+      <div className="absolute inset-0 background-image:linear-gradient(to_right,rgb(0_0_0/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(0_0_0/0.05)_1px,transparent_1px) background-size:24px_24px dark:background-image:linear-gradient(to_right,rgb(255_255_255/0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.06)_1px,transparent_1px)" />
       <div className="absolute inset-0 flex items-center justify-center">
         <span className="rounded-full border border-zinc-200 bg-white/70 px-3 py-1 text-xs text-zinc-500 backdrop-blur dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-zinc-400">
           {name}
