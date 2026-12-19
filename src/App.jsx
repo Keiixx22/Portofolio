@@ -1,164 +1,183 @@
-import { motion } from 'motion/react'
+import { useRef } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useGSAP } from '@gsap/react'
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Asterisk, MapPin } from 'lucide-react'
 import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
 import { ProjectCard } from '@/components/project-card'
-import { Magnetic } from '@/components/ui/magnetic'
 import { ScrollProgress } from '@/components/ui/scroll-progress'
-import { Spotlight } from '@/components/ui/spotlight'
-import { PROJECTS, WORK_EXPERIENCE, SOCIAL_LINKS } from '@/data'
+import { DISPLAY_NAME, PROJECTS, WORK_EXPERIENCE, SOCIAL_LINKS, EMAIL } from '@/data'
 
-const VARIANTS_CONTAINER = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-    },
-  },
-}
+gsap.registerPlugin(ScrollTrigger, useGSAP)
 
-const VARIANTS_SECTION = {
-  hidden: { opacity: 0, y: 20, filter: 'blur(8px)' },
-  visible: { opacity: 1, y: 0, filter: 'blur(0px)' },
-}
+const featuredProjects = [...PROJECTS].sort((a, b) => {
+  if (a.id === 'tapkit') return -1
+  if (b.id === 'tapkit') return 1
+  return 0
+})
 
-const TRANSITION_SECTION = {
-  duration: 0.3,
-}
-
-function MagneticSocialLink({ children, link }) {
+function Reveal({ children, className = '', delay = 0 }) {
+  const reduceMotion = useReducedMotion()
   return (
-    <Magnetic springOptions={{ bounce: 0 }} intensity={0.3}>
-      <a
-        href={link}
-        target="_blank"
-        rel="noreferrer"
-        className="group relative inline-flex shrink-0 items-center gap-[1px] rounded-full bg-zinc-100 px-2.5 py-1 text-sm text-black transition-colors duration-200 hover:bg-zinc-950 hover:text-zinc-50 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
-      >
-        {children}
-        <svg
-          width="15"
-          height="15"
-          viewBox="0 0 15 15"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="h-3 w-3"
-        >
-          <path
-            d="M3.64645 11.3536C3.45118 11.1583 3.45118 10.8417 3.64645 10.6465L10.2929 4L6 4C5.72386 4 5.5 3.77614 5.5 3.5C5.5 3.22386 5.72386 3 6 3L11.5 3C11.6326 3 11.7598 3.05268 11.8536 3.14645C11.9473 3.24022 12 3.36739 12 3.5L12 9.00001C12 9.27615 11.7761 9.50001 11.5 9.50001C11.2239 9.50001 11 9.27615 11 9.00001V4.70711L4.35355 11.3536C4.15829 11.5488 3.84171 11.5488 3.64645 11.3536Z"
-            fill="currentColor"
-            fillRule="evenodd"
-            clipRule="evenodd"
-          />
-        </svg>
-      </a>
-    </Magnetic>
+    <motion.div className={className} initial={reduceMotion ? false : { opacity: 0, y: 36 }}
+      whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.16 }}
+      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}>
+      {children}
+    </motion.div>
   )
 }
 
-function Personal() {
+function HeroArt() {
+  const reduceMotion = useReducedMotion()
   return (
-    <motion.main
-      className="space-y-24"
-      variants={VARIANTS_CONTAINER}
-      initial="hidden"
-      animate="visible"
-    >
-      <motion.section
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-      >
-        <div className="flex-1">
-          <p className="text-zinc-600 dark:text-zinc-400">
-            I'm Pandu, a web developer based in Surakarta. I build clean,
-            responsive, and user-friendly websites, and I'm always learning to
-            keep up with modern web technologies.
-          </p>
-        </div>
-      </motion.section>
+    <div className="hero-art" aria-hidden="true">
+      <div className="hero-art__grid" />
+      <div className="hero-art__orbit hero-art__orbit--outer" />
+      <div className="hero-art__orbit hero-art__orbit--inner" />
+      <motion.div className="hero-art__sculpture"
+        animate={reduceMotion ? undefined : { rotateY: [-18, 18, -18], rotateX: [10, -8, 10], y: [0, -14, 0] }}
+        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}>
+        <div className="hero-art__back" />
+        <div className="hero-art__middle" />
+        <div className="hero-art__front"><span>{DISPLAY_NAME[0]}</span></div>
+        <div className="hero-art__ring hero-art__ring--one" />
+        <div className="hero-art__ring hero-art__ring--two" />
+      </motion.div>
+      <div className="hero-art__caption hero-art__caption--top">IDEAS / BUILT TO INTERACT</div>
+      <div className="hero-art__caption hero-art__caption--bottom">01 — DIGITAL CRAFT</div>
+      <div className="hero-art__spark hero-art__spark--one" />
+      <div className="hero-art__spark hero-art__spark--two" />
+    </div>
+  )
+}
 
-      <motion.section
-        id="work"
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-      >
-        <h3 className="mb-5 text-lg font-medium">Selected Projects</h3>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          {PROJECTS.map((project) => (
-            <ProjectCard key={project.id} project={project} />
-          ))}
-        </div>
-      </motion.section>
-
-      <motion.section
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-      >
-        <h3 className="mb-5 text-lg font-medium">Work Experience</h3>
-        <div className="flex flex-col space-y-2">
-          {WORK_EXPERIENCE.map((job) => (
-            <a
-              className="relative overflow-hidden rounded-2xl bg-zinc-300/30 p-[1px] dark:bg-zinc-600/30"
-              href={job.link}
-              key={job.id}
-            >
-              <Spotlight
-                className="from-zinc-900 via-zinc-800 to-zinc-700 blur-2xl dark:from-zinc-100 dark:via-zinc-200 dark:to-zinc-50"
-                size={64}
-              />
-              <div className="relative h-full w-full rounded-[15px] bg-white p-4 dark:bg-zinc-950">
-                <div className="relative flex w-full flex-row justify-between">
-                  <div>
-                    <h4 className="font-normal dark:text-zinc-100">
-                      {job.title}
-                    </h4>
-                    <p className="text-zinc-500 dark:text-zinc-400">
-                      {job.company}
-                    </p>
-                  </div>
-                  <p className="text-zinc-600 dark:text-zinc-400">
-                    {job.start} - {job.end}
-                  </p>
-                </div>
-              </div>
-            </a>
-          ))}
-        </div>
-      </motion.section>
-
-      <motion.section
-        id="contact"
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-      >
-        <h3 className="mb-5 text-lg font-medium">Connect</h3>
-        <p className="mb-5 text-zinc-600 dark:text-zinc-400">
-          Feel free to contact me at{' '}
-          <a className="underline dark:text-zinc-300" href={`mailto:gudgame.314@gmail.com`}>
-            gudgame.314@gmail.com
-          </a>
-        </p>
-        <div className="flex items-center justify-start space-x-3">
-          {SOCIAL_LINKS.map((link) => (
-            <MagneticSocialLink key={link.label} link={link.link}>
-              {link.label}
-            </MagneticSocialLink>
-          ))}
-        </div>
-      </motion.section>
-    </motion.main>
+function SectionHeading({ number, eyebrow, title, description }) {
+  return (
+    <div className="section-heading">
+      <div className="section-heading__label"><span>{number}</span><span>{eyebrow}</span></div>
+      <div className="section-heading__content">
+        <h2>{title}</h2>
+        {description && <p>{description}</p>}
+      </div>
+    </div>
   )
 }
 
 function App() {
+  const pageRef = useRef(null)
+  const reduceMotion = useReducedMotion()
+
+  useGSAP(() => {
+    if (reduceMotion) return
+
+    const revealOnScroll = (selector, distance = 36) => {
+      gsap.utils.toArray(selector).forEach((element) => {
+        gsap.fromTo(element,
+          { autoAlpha: 0.35, y: distance },
+          {
+            autoAlpha: 1,
+            y: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: element,
+              start: 'top 94%',
+              end: 'top 66%',
+              scrub: 1,
+            },
+          }
+        )
+      })
+    }
+
+    revealOnScroll('.intro-band__inner > div', 22)
+    revealOnScroll('.section-heading', 45)
+    revealOnScroll('.project-card', 48)
+    revealOnScroll('.experience-item', 32)
+    revealOnScroll('.contact-card', 58)
+    revealOnScroll('.social-row', 22)
+
+    gsap.to('.hero-art__orbit--outer', {
+      rotate: 55,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.hero',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: 1,
+      },
+    })
+
+  }, { scope: pageRef, dependencies: [reduceMotion], revertOnUpdate: true })
+
   return (
-    <div className="flex min-h-screen w-full flex-col">
-      <ScrollProgress className="fixed z-50 h-[2px] bg-zinc-900 dark:bg-zinc-100" />
-      <div className="relative mx-auto w-full max-w-[40rem] flex-1 px-4 pt-20">
-        <Header />
-        <Personal />
-        <Footer />
-      </div>
+    <div className="site-shell" ref={pageRef}>
+      {!reduceMotion && <ScrollProgress className="scroll-progress" />}
+      <Header />
+      <main>
+        <section className="hero page-wrap" id="home" aria-labelledby="hero-title">
+          <div className="hero__copy">
+            <Reveal className="eyebrow hero__eyebrow"><span className="status-dot" /> AVAILABLE TO CONNECT <span className="eyebrow__slash">/</span> SURAKARTA, INDONESIA</Reveal>
+            <Reveal delay={0.08}><h1 id="hero-title">Building for<br />the web<span className="hero__comma">,</span><br /><em>with intention.</em></h1></Reveal>
+            <Reveal delay={0.16} className="hero__intro"><p>I’m {DISPLAY_NAME}, a web developer creating clean, responsive experiences that make every interaction feel considered.</p></Reveal>
+            <Reveal delay={0.24} className="hero__actions">
+              <a className="button button--primary" href="#work">Explore my work <ArrowDownRight size={18} strokeWidth={1.8} /></a>
+              <a className="button button--text" href={`mailto:${EMAIL}`}>Let’s talk <ArrowUpRight size={17} strokeWidth={1.8} /></a>
+            </Reveal>
+          </div>
+          <Reveal className="hero__visual" delay={0.2}><HeroArt /></Reveal>
+          <div className="hero__bottom"><span>SCROLL TO DISCOVER</span><span>PORTFOLIO / 2026</span></div>
+        </section>
+
+        <section className="intro-band" aria-label="At a glance">
+          <div className="page-wrap intro-band__inner">
+            <div><span className="intro-band__number">0{PROJECTS.length}</span><span className="intro-band__label">Selected projects</span></div>
+            <div><span className="intro-band__number">0{WORK_EXPERIENCE.length}</span><span className="intro-band__label">Experiences</span></div>
+            <div className="intro-band__location"><MapPin size={21} strokeWidth={1.4} /><span>Based in<br />Surakarta, ID</span></div>
+            <Asterisk className="intro-band__asterisk" size={44} strokeWidth={1.1} />
+          </div>
+        </section>
+
+        <section className="section page-wrap" id="work" aria-labelledby="work-heading">
+          <SectionHeading number="01 /" eyebrow="SELECTED WORK" title={<span id="work-heading">Work that speaks<br /><em>for itself.</em></span>} description="A selection of projects where ideas become useful, polished digital experiences." />
+          <div className="project-grid">
+            {featuredProjects.map((project, index) => <ProjectCard key={project.id} project={project} index={index} />)}
+          </div>
+        </section>
+
+        <section className="section experience-section" id="experience" aria-labelledby="experience-heading">
+          <div className="page-wrap">
+            <SectionHeading number="02 /" eyebrow="THE JOURNEY" title={<span id="experience-heading">Experience &amp;<br /><em>involvement.</em></span>} description="The programs, communities, and opportunities shaping how I work." />
+            <div className="experience-list">
+              {WORK_EXPERIENCE.map((job, index) => (
+                <div key={job.id}>
+                  <a className="experience-item" href={job.link.startsWith('http') ? job.link : `https://${job.link}`} target="_blank" rel="noreferrer">
+                    <span className="experience-item__index">0{index + 1}</span>
+                    <span className="experience-item__body"><strong>{job.title}</strong><span>{job.company}</span></span>
+                    <span className="experience-item__dates">{job.start} — {job.end}</span>
+                    <span className="experience-item__arrow"><ArrowUpRight size={22} strokeWidth={1.4} /></span>
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="contact-section page-wrap" id="contact" aria-labelledby="contact-heading">
+          <div className="contact-card">
+            <div className="contact-card__top"><span>03 / LET’S CONNECT</span><Asterisk size={24} strokeWidth={1.3} /></div>
+            <div className="contact-card__main">
+              <p>Have an idea in mind?</p>
+              <h2 id="contact-heading">Let’s make it<br /><em>happen.</em></h2>
+              <a href={`mailto:${EMAIL}`} className="contact-card__button" aria-label={`Email ${EMAIL}`}><ArrowUpRight size={36} strokeWidth={1.4} /></a>
+            </div>
+            <div className="contact-card__bottom"><a href={`mailto:${EMAIL}`}>{EMAIL} <ArrowRight size={17} /></a><span>OPEN TO CONVERSATIONS &amp; COLLABORATIONS</span></div>
+          </div>
+          <div className="social-row"><span>FIND ME ELSEWHERE</span><div>{SOCIAL_LINKS.map((social) => <a key={social.label} href={social.link} target="_blank" rel="noreferrer">{social.label} <ArrowUpRight size={14} /></a>)}</div></div>
+        </section>
+      </main>
+      <Footer />
     </div>
   )
 }

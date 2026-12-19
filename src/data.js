@@ -1,3 +1,5 @@
+export const DISPLAY_NAME = "Keii";
+
 export const PROJECTS = [
   {
     id: "mediora",
