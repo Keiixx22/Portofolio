@@ -7,6 +7,7 @@ import { ArrowDownRight, ArrowRight, ArrowUpRight, Asterisk, MapPin } from 'luci
 import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
 import { ProjectCard } from '@/components/project-card'
+import { NameStory } from '@/components/name-story'
 import { ScrollProgress } from '@/components/ui/scroll-progress'
 import { DISPLAY_NAME, PROJECTS, WORK_EXPERIENCE, SOCIAL_LINKS, EMAIL } from '@/data'
 
@@ -32,11 +33,11 @@ function Reveal({ children, className = '', delay = 0 }) {
 function HeroArt() {
   const reduceMotion = useReducedMotion()
   return (
-    <div className="hero-art" aria-hidden="true">
+    <div className="hero-art">
       <div className="hero-art__grid" />
       <div className="hero-art__orbit hero-art__orbit--outer" />
       <div className="hero-art__orbit hero-art__orbit--inner" />
-      <motion.div className="hero-art__sculpture"
+      <motion.div className="hero-art__sculpture" aria-hidden="true"
         animate={reduceMotion ? undefined : { rotateY: [-18, 18, -18], rotateX: [10, -8, 10], y: [0, -14, 0] }}
         transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}>
         <div className="hero-art__back" />
@@ -45,10 +46,11 @@ function HeroArt() {
         <div className="hero-art__ring hero-art__ring--one" />
         <div className="hero-art__ring hero-art__ring--two" />
       </motion.div>
-      <div className="hero-art__caption hero-art__caption--top">IDEAS / BUILT TO INTERACT</div>
-      <div className="hero-art__caption hero-art__caption--bottom">01 — DIGITAL CRAFT</div>
+      <div className="hero-art__caption hero-art__caption--top" aria-hidden="true">IDEAS / BUILT TO INTERACT</div>
+      <div className="hero-art__caption hero-art__caption--bottom" aria-hidden="true">01 — DIGITAL CRAFT</div>
       <div className="hero-art__spark hero-art__spark--one" />
       <div className="hero-art__spark hero-art__spark--two" />
+      <NameStory />
     </div>
   )
 }
@@ -120,7 +122,9 @@ function App() {
           <div className="hero__copy">
             <Reveal className="eyebrow hero__eyebrow"><span className="status-dot" /> AVAILABLE TO CONNECT <span className="eyebrow__slash">/</span> SURAKARTA, INDONESIA</Reveal>
             <Reveal delay={0.08}><h1 id="hero-title">Building for<br />the web<span className="hero__comma">,</span><br /><em>with intention.</em></h1></Reveal>
-            <Reveal delay={0.16} className="hero__intro"><p>I’m {DISPLAY_NAME}, a web developer creating clean, responsive experiences that make every interaction feel considered.</p></Reveal>
+            <Reveal delay={0.16} className="hero__intro">
+              <p>I’m {DISPLAY_NAME}, a web developer creating clean, responsive experiences that make every interaction feel considered.</p>
+            </Reveal>
             <Reveal delay={0.24} className="hero__actions">
               <a className="button button--primary" href="#work">Explore my work <ArrowDownRight size={18} strokeWidth={1.8} /></a>
               <a className="button button--text" href={`mailto:${EMAIL}`}>Let’s talk <ArrowUpRight size={17} strokeWidth={1.8} /></a>
