@@ -1,5 +1,5 @@
-import { useRef } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { useEffect, useRef } from 'react'
+import { animate, motion, useReducedMotion, useSpring } from 'motion/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
@@ -8,6 +8,8 @@ import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
 import { ProjectCard } from '@/components/project-card'
 import { NameStory } from '@/components/name-story'
+import { ParallaxBackground } from '@/components/parallax-background'
+import { StarTrail } from '@/components/star-trail'
 import { ScrollProgress } from '@/components/ui/scroll-progress'
 import { DISPLAY_NAME, PROJECTS, WORK_EXPERIENCE, SOCIAL_LINKS, EMAIL } from '@/data'
 
@@ -30,15 +32,89 @@ function Reveal({ children, className = '', delay = 0 }) {
   )
 }
 
+const tiltSpring = { stiffness: 160, damping: 22 }
+
 function HeroArt() {
   const reduceMotion = useReducedMotion()
+  const artRef = useRef(null)
+  const rotateX = useSpring(0, tiltSpring)
+  const rotateY = useSpring(0, tiltSpring)
+
+  useEffect(() => {
+    if (reduceMotion) return
+    const art = artRef.current
+    const orbit = art.querySelector('.hero-art__orbit--outer')
+    let pointer = null
+    let frame = 0
+    let tracking = false
+
+    const idle = animate(0, 1, {
+      duration: 4.5,
+      repeat: Infinity,
+      repeatType: 'reverse',
+      ease: 'easeInOut',
+      onUpdate(progress) {
+        if (tracking) return
+        rotateY.set(-18 + 36 * progress)
+        rotateX.set(10 - 18 * progress)
+      },
+    })
+
+    function updateTilt() {
+      frame = 0
+      const { left, top, width, height } = art.getBoundingClientRect()
+      const dx = pointer.clientX - left - width / 2
+      const dy = pointer.clientY - top - height / 2
+      // The orbit rotates on scroll, so use its untransformed diameter.
+      tracking = Math.hypot(dx, dy) <= orbit.offsetWidth / 2
+      if (!tracking) return
+      rotateY.set(23 * Math.tanh(dx / width * 2.4))
+      rotateX.set(-17 * Math.tanh(dy / height * 2.4))
+    }
+
+    function scheduleTilt() {
+      if (pointer && !frame) frame = requestAnimationFrame(updateTilt)
+    }
+
+    function track(event) {
+      if (event.pointerType !== 'mouse') return
+      pointer = event
+      scheduleTilt()
+    }
+
+    function reset() {
+      cancelAnimationFrame(frame)
+      frame = 0
+      pointer = null
+      tracking = false
+    }
+
+    window.addEventListener('pointermove', track)
+    window.addEventListener('scroll', scheduleTilt)
+    window.addEventListener('resize', scheduleTilt)
+    window.addEventListener('blur', reset)
+    document.documentElement.addEventListener('pointerleave', reset)
+    return () => {
+      idle.stop()
+      reset()
+      rotateX.jump(0)
+      rotateY.jump(0)
+      window.removeEventListener('pointermove', track)
+      window.removeEventListener('scroll', scheduleTilt)
+      window.removeEventListener('resize', scheduleTilt)
+      window.removeEventListener('blur', reset)
+      document.documentElement.removeEventListener('pointerleave', reset)
+    }
+  }, [reduceMotion, rotateX, rotateY])
+
   return (
-    <div className="hero-art">
+    <div className="hero-art" ref={artRef}>
       <div className="hero-art__grid" />
       <div className="hero-art__orbit hero-art__orbit--outer" />
       <div className="hero-art__orbit hero-art__orbit--inner" />
       <motion.div className="hero-art__sculpture" aria-hidden="true"
-        animate={reduceMotion ? undefined : { rotateY: [-18, 18, -18], rotateX: [10, -8, 10], y: [0, -14, 0] }}
+        style={{ rotateX, rotateY }}
+        animate={reduceMotion ? undefined : { y: [0, -14, 0] }}
         transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}>
         <div className="hero-art__back" />
         <div className="hero-art__middle" />
@@ -115,6 +191,8 @@ function App() {
 
   return (
     <div className="site-shell" ref={pageRef}>
+      {!reduceMotion && <ParallaxBackground />}
+      {!reduceMotion && <StarTrail />}
       {!reduceMotion && <ScrollProgress className="scroll-progress" />}
       <Header />
       <main>
