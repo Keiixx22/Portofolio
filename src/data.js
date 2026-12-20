@@ -7,7 +7,7 @@ export const PROJECTS = [
     description: "Coming Soon",
     link: "https://github.com/Keiixx22/Mediora-Project",
     repo: "",
-    image: "/projects/mediora.jpg",
+    image: "/projects/mediora.png",
   },
   {
     id: "tapkit",
