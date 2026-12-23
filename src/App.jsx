@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { animate, motion, useReducedMotion, useSpring } from 'motion/react'
 import gsap from 'gsap'
+import 'lenis/dist/lenis.css'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Asterisk, MapPin } from 'lucide-react'
@@ -65,8 +66,7 @@ function HeroArt() {
       const { left, top, width, height } = art.getBoundingClientRect()
       const dx = pointer.clientX - left - width / 2
       const dy = pointer.clientY - top - height / 2
-      // The orbit rotates on scroll, so use its untransformed diameter.
-      tracking = Math.hypot(dx, dy) <= orbit.offsetWidth / 2
+      tracking = Math.hypot(dx, dy) <= orbit.getBoundingClientRect().width / 2
       if (!tracking) return
       rotateY.set(23 * Math.tanh(dx / width * 2.4))
       rotateX.set(-17 * Math.tanh(dy / height * 2.4))
@@ -147,6 +147,32 @@ function App() {
   const pageRef = useRef(null)
   const reduceMotion = useReducedMotion()
 
+  useEffect(() => {
+    if (reduceMotion) return
+
+    let disposed = false
+    let lenis
+    // Share GSAP's clock. Lenis expects milliseconds instead of seconds.
+    const tick = (seconds) => lenis.raf(seconds * 1000)
+    import('lenis').then(({ default: Lenis }) => {
+      if (disposed) return
+      lenis = new Lenis({
+        autoRaf: false,
+        anchors: true,
+        smoothKeyboard: true,
+        lerp: 0.095,
+      })
+      lenis.on('scroll', ScrollTrigger.update)
+      gsap.ticker.add(tick)
+    }).catch((error) => console.warn('Using native scrolling', error))
+
+    return () => {
+      disposed = true
+      gsap.ticker.remove(tick)
+      lenis?.destroy()
+    }
+  }, [reduceMotion])
+
   useGSAP(() => {
     if (reduceMotion) return
 
@@ -161,7 +187,7 @@ function App() {
             scrollTrigger: {
               trigger: element,
               start: 'top 94%',
-              end: 'top 66%',
+              end: 'clamp(top 66%)',
               scrub: 1,
             },
           }
@@ -176,15 +202,47 @@ function App() {
     revealOnScroll('.contact-card', 58)
     revealOnScroll('.social-row', 22)
 
-    gsap.to('.hero-art__orbit--outer', {
-      rotate: 55,
+    // Keep scroll transforms separate from Motion's pointer and tilt transforms.
+    gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { start: 0, end: 'max', scrub: 0.3 },
+    })
+      .to('.parallax__dots', { '--drift': '-320px' }, 0)
+      .to('.parallax__specks', { '--drift': '-1120px' }, 0)
+
+    gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: '.hero', start: 0, end: 'bottom top', scrub: true },
+    })
+      .to('.hero__copy', { yPercent: -20 }, 0)
+      .to('.hero-art', { yPercent: 18, scale: 0.82 }, 0)
+      .to('.hero-art__grid', { yPercent: -35 }, 0)
+      .to('.hero-art__spark--one', { y: -145 }, 0)
+      .to('.hero-art__spark--two', { y: 85 }, 0)
+
+    gsap.utils.toArray('.project-card__media').forEach((media) => {
+      gsap.fromTo(media, { y: -24 }, {
+        y: 4,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: media.parentElement,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.3,
+        },
+      })
+    })
+
+    gsap.to('.intro-band__asterisk', {
+      rotation: 180,
       ease: 'none',
-      scrollTrigger: {
-        trigger: '.hero',
-        start: 'top top',
-        end: 'bottom top',
-        scrub: 1,
-      },
+      scrollTrigger: { trigger: '.intro-band', start: 'top bottom', end: 'bottom top', scrub: 0.5 },
+    })
+
+    gsap.from('.contact-card', {
+      '--orbit-y': '-240px',
+      ease: 'none',
+      scrollTrigger: { trigger: '.contact-section', start: 'top bottom', end: 'max', scrub: 0.6 },
     })
 
   }, { scope: pageRef, dependencies: [reduceMotion], revertOnUpdate: true })
